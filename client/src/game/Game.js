@@ -146,6 +146,16 @@ export class Game {
       // Update score
       this.score += (this.player.speed * dt) * this.multiplier;
       this.ui.updateScore(Math.floor(this.score));
+    } else {
+      // Idle animation for Main Menu
+      const time = Date.now() * 0.0005;
+      this.camera.position.x = Math.sin(time) * 15;
+      this.camera.position.z = Math.cos(time) * 15 + 5;
+      this.camera.position.y = 8 + Math.sin(time * 2) * 2;
+      this.camera.lookAt(0, 0, -10);
+      
+      // Keep stars with camera
+      this.stars.position.z = this.camera.position.z;
     }
 
     // Render skybox/background elements (optional)
