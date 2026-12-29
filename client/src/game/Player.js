@@ -25,6 +25,12 @@ export class Player {
     this.mesh.position.set(0, 0.5, 5); // Start position
     this.scene.add(this.mesh);
 
+    this.groundY = 0.5;
+    this.velocityY = 0;
+    this.jumpForce = 13.5;
+    this.gravity = 32;
+    this.isGrounded = true;
+
     this.speed = 10;
     this.lateralSpeed = 15;
     this.velocity = new THREE.Vector3(0, 0, -this.speed);
@@ -46,31 +52,57 @@ export class Player {
     this.speed += deltaTime * 0.2;
     this.velocity.z = -this.speed;
 
-    // Lateral movement
+    // Lateral movement (dodging)
     if (input.keys.left) {
       this.mesh.position.x -= this.lateralSpeed * deltaTime;
-      this.mesh.rotation.z = Math.min(this.mesh.rotation.z + deltaTime * 5, 0.5);
+      this.mesh.rotation.z = Math.min(this.mesh.rotation.z + deltaTime * 6, 0.55);
     } else if (input.keys.right) {
       this.mesh.position.x += this.lateralSpeed * deltaTime;
-      this.mesh.rotation.z = Math.max(this.mesh.rotation.z - deltaTime * 5, -0.5);
+      this.mesh.rotation.z = Math.max(this.mesh.rotation.z - deltaTime * 6, -0.55);
     } else {
       // return to center rotation
-      this.mesh.rotation.z -= this.mesh.rotation.z * deltaTime * 5;
+      this.mesh.rotation.z -= this.mesh.rotation.z * deltaTime * 6;
     }
 
     // Clamp position to track width
-    const trackLimit = 4;
+    const trackLimit = 4.2;
     if (this.mesh.position.x > trackLimit) this.mesh.position.x = trackLimit;
     if (this.mesh.position.x < -trackLimit) this.mesh.position.x = -trackLimit;
+
+    // Jump input
+    if (this.isGrounded && (input.consumeJump() || input.keys.jump)) {
+      this.velocityY = this.jumpForce;
+      this.isGrounded = false;
+    }
+
+    // Vertical physics
+    if (!this.isGrounded) {
+      this.velocityY -= this.gravity * deltaTime;
+      this.mesh.position.y += this.velocityY * deltaTime;
+
+      // Tilt pitch slightly with vertical velocity
+      const targetPitch = THREE.MathUtils.clamp(this.velocityY * 0.03, -0.3, 0.35);
+      this.mesh.rotation.x += (targetPitch - this.mesh.rotation.x) * Math.min(deltaTime * 10, 1);
+
+      if (this.mesh.position.y <= this.groundY) {
+        this.mesh.position.y = this.groundY;
+        this.velocityY = 0;
+        this.isGrounded = true;
+      }
+    } else {
+      this.mesh.rotation.x -= this.mesh.rotation.x * Math.min(deltaTime * 10, 1);
+    }
 
     // Apply forward velocity
     this.mesh.position.addScaledVector(this.velocity, deltaTime);
   }
 
   reset() {
-    this.mesh.position.set(0, 0.5, 5);
+    this.mesh.position.set(0, this.groundY, 5);
+    this.velocityY = 0;
+    this.isGrounded = true;
     this.speed = 10;
     this.velocity.z = -this.speed;
-    this.mesh.rotation.z = 0;
+    this.mesh.rotation.set(0, 0, 0);
   }
 }

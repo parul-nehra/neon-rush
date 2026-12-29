@@ -50,7 +50,7 @@ export class Game {
 
     // Starry background
     const starGeo = new THREE.BufferGeometry();
-    const starCount = 15000; // Massively increased star count
+    const starCount = 45000; // Dense synthwave starfield
     const posArray = new Float32Array(starCount * 3);
     const colorArray = new Float32Array(starCount * 3);
     
@@ -121,7 +121,7 @@ export class Game {
 
   animate() {
     this.perf.update();
-    const dt = this.clock.getDelta();
+    const dt = Math.min(this.clock.getDelta(), 0.05);
 
     if (this.isRunning) {
       this.gameTime += dt;
@@ -130,7 +130,8 @@ export class Game {
       
       // Camera follow
       this.camera.position.x = this.player.mesh.position.x * 0.5;
-      this.camera.position.y = this.player.mesh.position.y + 3;
+      const targetCamY = this.player.mesh.position.y + 3.2;
+      this.camera.position.y += (targetCamY - this.camera.position.y) * Math.min(dt * 8, 1);
       this.camera.position.z = this.player.mesh.position.z + 8;
       this.camera.lookAt(
         this.player.mesh.position.x,
@@ -164,6 +165,8 @@ export class Game {
 
   checkCollisions() {
     const playerBox = new THREE.Box3().setFromObject(this.player.mesh);
+    // Slightly forgiving hitbox for crisp gameplay feel
+    playerBox.expandByScalar(-0.08);
     
     // Check obstacles
     for (const obs of this.track.obstacles) {
