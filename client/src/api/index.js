@@ -1,5 +1,15 @@
 const API_URL = import.meta.env.PROD ? '/api' : 'http://localhost:3000/api';
 
+const parseError = async (res, fallback) => {
+  const text = await res.text();
+  try {
+    const data = JSON.parse(text);
+    return data.msg || fallback;
+  } catch {
+    return text || fallback;
+  }
+};
+
 export const loginUser = async (username, password) => {
   const res = await fetch(`${API_URL}/auth/login`, {
     method: 'POST',
@@ -7,8 +17,7 @@ export const loginUser = async (username, password) => {
     body: JSON.stringify({ username, password })
   });
   if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error.msg || 'Login failed');
+    throw new Error(await parseError(res, 'Login failed'));
   }
   return res.json();
 };
@@ -20,8 +29,7 @@ export const registerUser = async (username, password) => {
     body: JSON.stringify({ username, password })
   });
   if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error.msg || 'Registration failed');
+    throw new Error(await parseError(res, 'Registration failed'));
   }
   return res.json();
 };

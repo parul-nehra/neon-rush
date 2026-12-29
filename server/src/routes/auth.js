@@ -35,18 +35,25 @@ router.post('/register', async (req, res) => {
       }
     };
 
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({ msg: 'Server misconfigured: JWT_SECRET is not set' });
+    }
+
     jwt.sign(
       payload,
       process.env.JWT_SECRET,
       { expiresIn: '7d' },
       (err, token) => {
-        if (err) throw err;
+        if (err) {
+          console.error(err.message);
+          return res.status(500).json({ msg: 'Server error' });
+        }
         res.json({ token, user: payload.user });
       }
     );
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).json({ msg: 'Server error' });
   }
 });
 
@@ -76,18 +83,25 @@ router.post('/login', async (req, res) => {
       }
     };
 
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({ msg: 'Server misconfigured: JWT_SECRET is not set' });
+    }
+
     jwt.sign(
       payload,
       process.env.JWT_SECRET,
       { expiresIn: '7d' },
       (err, token) => {
-        if (err) throw err;
+        if (err) {
+          console.error(err.message);
+          return res.status(500).json({ msg: 'Server error' });
+        }
         res.json({ token, user: payload.user });
       }
     );
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).json({ msg: 'Server error' });
   }
 });
 
@@ -100,7 +114,7 @@ router.get('/me', auth, async (req, res) => {
     res.json(user);
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).json({ msg: 'Server error' });
   }
 });
 

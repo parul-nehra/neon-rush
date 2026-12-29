@@ -35,7 +35,7 @@ router.post('/', async (req, res) => {
     res.json(savedScore);
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).json({ msg: 'Server error' });
   }
 });
 
@@ -53,7 +53,7 @@ router.get('/leaderboard', async (req, res) => {
     res.json(scores);
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).json({ msg: 'Server error' });
   }
 });
 
